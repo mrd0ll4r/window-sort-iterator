@@ -91,11 +91,25 @@ where
         match self.orig.size_hint() {
             (lower, Some(upper)) => (
                 lower.saturating_add(heap_items),
-                Some(upper.saturating_add(heap_items)),
+                upper.checked_add(heap_items),
             ),
             (lower, None) => (lower.saturating_add(heap_items), None),
         }
     }
+}
+
+impl<I> ExactSizeIterator for WindowSort<I>
+where
+    I: ExactSizeIterator,
+    <I as Iterator>::Item: Ord,
+{
+}
+
+impl<I> core::iter::FusedIterator for WindowSort<I>
+where
+    I: core::iter::FusedIterator,
+    <I as Iterator>::Item: Ord,
+{
 }
 
 /// Sorts the underlying iterator within a sliding window.
@@ -177,5 +191,28 @@ mod tests {
         assert_eq!(Some(2), it.next());
         assert_eq!(Some(1), it.next());
         assert_eq!(None, it.next());
+    }
+
+    #[test]
+    fn exact_size_hint() {
+        let a = &[4_i32, 2, 1, 3];
+        let mut it = window_sort(a.iter().cloned(), 2);
+
+        assert_eq!(it.len(), 4);
+        assert_eq!(Some(4), it.next());
+
+        assert_eq!(it.len(), 3);
+        assert_eq!(Some(2), it.next());
+
+        assert_eq!(it.len(), 2);
+        assert_eq!(Some(3), it.next());
+
+        assert_eq!(it.len(), 1);
+        assert_eq!(Some(1), it.next());
+
+        assert_eq!(it.len(), 0);
+        assert_eq!(None, it.next());
+
+        assert_eq!(it.len(), 0);
     }
 }
