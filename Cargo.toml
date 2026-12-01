@@ -15,3 +15,6 @@ include = [
     "README.md",
     "LICENSE"
 ]
+
+[dependencies]
+binary-heap-plus = "0.5.0"
