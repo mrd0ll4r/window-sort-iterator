@@ -49,6 +49,7 @@ use std::collections::BinaryHeap;
 
 /// An iterator adapter that sorts items within a sliding window.
 /// See the crate-level documentation for more info.
+#[derive(Debug, Clone)]
 pub struct WindowSort<I>
 where
     I: Iterator,
@@ -214,5 +215,14 @@ mod tests {
         assert_eq!(None, it.next());
 
         assert_eq!(it.len(), 0);
+    }
+
+    #[test]
+    fn clone_iter() {
+        let a = &[4_i32, 2, 1, 3];
+        let it = window_sort(a.iter().cloned(), 2);
+
+        assert_eq!(it.clone().collect::<Vec<_>>(), [4, 2, 3, 1]);
+        assert_eq!(it.collect::<Vec<_>>(), [4, 2, 3, 1]);
     }
 }
